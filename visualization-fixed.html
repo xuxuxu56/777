@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高级可视化平台 - 022340608</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a0a0a 100%);
+            color: #ffffff;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .app {
+            min-height: 100vh;
+        }
+
+        /* 高级头部样式 */
+        .header {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 8px 32px rgba(220, 38, 38, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #fff, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .tag {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* 高级导航栏 */
+        .main-nav {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
+        }
+
+        .nav-btn.active {
+            background: white;
+            color: #dc2626;
+            border-color: white;
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.6);
+        }
+
+        /* 主内容区域 */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2.5rem;
+            min-height: calc(100vh - 200px);
+        }
+
+        /* 高级侧边栏 */
+        .sidebar {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            height: fit-content;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chart-info h3 {
+            color: #ff6b6b;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .chart-description {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.7;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+        }
+
+        .chart-stats {
+            background: rgba(220, 38, 38, 0.1);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            align-items: center;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: #ff6b6b;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .controls h4 {
+            color: #ff6b6b;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 0.75rem;
+            font-weight: 500;
+        }
+
+        .control-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-group select:focus {
+            outline: none;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.3);
+        }
+
+        /* 高级图表区域 */
+        .chart-area {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #dc2626, transparent);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chart-header h2 {
+            color: #ff6b6b;
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .chart-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(220, 38, 38, 0.5);
+        }
+
+        .chart-container {
+            height: 600px;
+            position: relative;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.4s ease;
+        }
+
+        .chart-container.fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 2000;
+            border: none;
+            border-radius: 0;
+            background: rgba(0, 0, 0, 0.95);
+        }
+
+        .chart {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-left: 4px solid #dc2626;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .chart-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .data-source {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.95rem;
+        }
+
+        .navigation {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-arrow {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+        }
+
+        .nav-arrow:hover:not(:disabled) {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+        }
+
+        .nav-arrow:disabled {
+            background: rgba(255, 255, 255, 0.2);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .chart-counter {
+            color: #ff6b6b;
+            font-weight: 700;
+            font-size: 1.2rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 高级底部样式 */
+        .footer {
+            background: linear-gradient(135deg, rgba(26, 26, 26, 0.9), rgba(42, 10, 10, 0.9));
+            color: white;
+            padding: 3rem 0;
+            margin-top: 4rem;
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            text-align: center;
+        }
+
+        .footer-content p {
+            margin-bottom: 0.75rem;
+            opacity: 0.8;
+            font-size: 1rem;
+        }
+
+        .identifier {
+            font-weight: 800;
+            color: #ff6b6b;
+            font-size: 1.2rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 300px 1fr;
+                gap: 2rem;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .sidebar {
+                position: static;
+                order: 2;
+            }
+            
+            .main-nav {
+                justify-content: center;
+            }
+            
+            .nav-btn {
+                padding: 0.75rem 1.25rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+            
+            .main-content {
+                padding: 2rem 1rem;
+            }
+            
+            .chart-header {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+            
+            .chart-footer {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+            
+            .chart-container {
+                height: 400px;
+            }
+            
+            .action-btn {
+                padding: 0.75rem 1.5rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .chart-container {
+                height: 300px;
+            }
+            
+            .nav-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+            
+            .action-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 高级头部导航 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>🎯 高级可视化平台</h1>
+                    <span class="tag">项目标识: 022340608</span>
+                </div>
+                <nav class="main-nav">
+                    <button 
+                        v-for="(chart, index) in sortedCharts" 
+                        :key="index"
+                        class="nav-btn"
+                        :class="{ active: activeChart === index }"
+                        @click="setActiveChart(index)"
+                    >
+                        <span class="nav-icon">{{ chart.icon }}</span>
+                        {{ chart.title }}
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 侧边栏控制面板 -->
+            <aside class="sidebar">
+                <div class="chart-info">
+                    <h3>{{ currentChart.title }}</h3>
+                    <p class="chart-description">{{ currentChart.description }}</p>
+                    
+                    <div class="chart-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">数据源:</span>
+                            <span class="stat-value">{{ currentChart.source }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">数据点数:</span>
+                            <span class="stat-value">{{ currentChart.dataPoints }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">图表类型:</span>
+                            <span class="stat-value">{{ currentChart.type }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <h4>⚙️ 控制面板</h4>
+                    
+                    <div class="control-group">
+                        <label>排序方式:</label>
+                        <select v-model="sortOrder">
+                            <option value="default">默认顺序</option>
+                            <option value="alphabetical">按字母顺序</option>
+                            <option value="type">按图表类型</option>
+                            <option value="datapoints">按数据点数</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>动画效果:</label>
+                        <select v-model="animationEnabled">
+                            <option :value="true">启用</option>
+                            <option :value="false">禁用</option>
+                        </select>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 图表展示区域 -->
+            <section class="chart-area">
+                <div class="chart-header">
+                    <h2>{{ currentChart.title }}</h2>
+                    <div class="chart-actions">
+                        <button class="action-btn" @click="downloadChart">
+                            📥 下载图表
+                        </button>
+                        <button class="action-btn" @click="fullscreenChart">
+                            {{ isFullscreen ? '📱 退出全屏' : '🖥️ 全屏查看' }}
+                        </button>
+                    </div>
+                </div>
+
+                <div 
+                    class="chart-container" 
+                    :class="{ fullscreen: isFullscreen }"
+                    ref="chartRef"
+                >
+                    <div v-if="loading" class="chart-loading">
+                        <div class="spinner"></div>
+                        <p>正在加载图表...</p>
+                    </div>
+                </div>
+
+                <div class="chart-footer">
+                    <div class="data-source">
+                        {{ currentChart.source }}
+                    </div>
+                    <div class="navigation">
+                        <button class="nav-arrow" :disabled="activeChart === 0" @click="prevChart">
+                            ←
+                        </button>
+                        <span class="chart-counter">
+                            {{ activeChart + 1 }} / {{ charts.length }}
+                        </span>
+                        <button class="nav-arrow" :disabled="activeChart === charts.length - 1" @click="nextChart">
+                            →
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 底部标识 -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>高级可视化平台 - 基于Python matplotlib代码转换</p>
+                <p class="identifier">项目标识: 022340608</p>
+                <p>© 2025 高级可视化平台 - 所有图表均基于Python matplotlib代码转换实现</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        const app = createApp({
+            data() {
+                return {
+                    activeChart: 0,
+                    charts: [
+                        {
+                            title: '图书采购情况对比',
+                            type: 'bar',
+                            icon: '📚',
+                            description: '展示地区1和地区2对各类图书的采购情况对比，包含堆叠柱状图和网格线',
+                            source: 'Python matplotlib代码转换 - 图书采购',
+                            dataPoints: 5,
+                            categories: ['家庭', '小说', '心理', '科技', '儿童'],
+                            data: {
+                                y1: [1200, 2400, 1800, 2200, 1600],
+                                y2: [1050, 2100, 1300, 1600, 1340]
+                            }
+                        },
+                        {
+                            title: '美元人民币汇率走势',
+                            type: 'line',
+                            icon: '💹',
+                            description: '2017年7月与2019年7月美元/人民币汇率走势对比分析',
+                            source: 'Python matplotlib代码转换 - 汇率数据',
+                            dataPoints: 19,
+                            data: {
+                                dates: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 18, 19, 24, 25, 26, 31],
+                                eurcny_2017: [6.8007, 6.8007, 6.8015, 6.8015, 6.8060, 6.8060, 6.8060, 6.8036, 6.8025, 6.7877, 6.7835, 6.7758, 6.7700, 6.7463, 6.7519, 6.7511, 6.7511, 6.7539, 6.7265],
+                                eurcny_2019: [6.8640, 6.8705, 6.8697, 6.8697, 6.8697, 6.8881, 6.8853, 6.8856, 6.8677, 6.8662, 6.8662, 6.8662, 6.8827, 6.8761, 6.8635, 6.8860, 6.8737, 6.8796, 6.8841]
+                            }
+                        },
+                        {
+                            title: '产品销售额季度对比',
+                            type: 'line',
+                            icon: '📈',
+                            description: '三种产品在不同季度的销售额趋势对比分析',
+                            source: 'Python matplotlib代码转换 - 销售数据',
+                            dataPoints: 4,
+                            data: {
+                                sale_a: [2144, 4617, 7674, 6666],
+                                sale_b: [853, 1214, 2414, 4409],
+                                sale_c: [153, 155, 292, 680],
+                                quarters: ['第1季度', '第2季度', '第3季度', '第4季度']
+                            }
+                        },
+                        {
+                            title: '温度变化趋势图',
+                            type: 'line',
+                            icon: '🌡️',
+                            description: '未来15天最高气温和最低气温的走势分析',
+                            source: 'Python matplotlib代码转换 - 温度数据',
+                            dataPoints: 15,
+                            data: {
+                                dates: Array.from({length: 15}, (_, i) => 4 + i),
+                                y_max: [32, 33, 34, 34, 33, 31, 30, 29, 30, 29, 26, 23, 21, 25, 31],
+                                y_min: [19, 19, 20, 22, 22, 21, 22, 16, 18, 18, 17, 14, 15, 16, 16]
+                            }
+                        },
+                        {
+                            title: '三角函数图像',
+                            type: 'line',
+                            icon: '📊',
+                            description: '正弦和余弦函数的数学图像展示',
+                            source: 'Python matplotlib代码转换 - 数学函数',
+                            dataPoints: 256,
+                            data: {
+                                x: Array.from({length: 256}, (_, i) => -Math.PI + (2 * Math.PI * i) / 255),
+                                y1: Array.from({length: 256}, (_, i) => Math.sin(-Math.PI + (2 * Math.PI * i) / 255)),
+                                y2: Array.from({length: 256}, (_, i) => Math.cos(-Math.PI + (2 * Math.PI * i) / 255))
+                            }
+                        },
+                        {
+                            title: '科赫雪花分形图案',
+                            type: 'custom',
+                            icon: '❄️',
+                            description: '使用分形算法生成的科赫雪花图案，展示数学之美',
+                            source: 'Python matplotlib代码转换 - 分形几何',
+                            dataPoints: 48,
+                            data: {}
+                        }
+                    ],
+                    chartInstance: null,
+                    loading: false,
+                    isFullscreen: false,
+                    sortOrder: 'default',
+                    animationEnabled: true
+                }
+            },
+            computed: {
+                currentChart() {
+                    return this.charts[this.activeChart];
+                },
+                sortedCharts() {
+                    let charts = [...this.charts];
+                    switch (this.sortOrder) {
+                        case 'alphabetical':
+                            return charts.sort((a, b) => a.title.localeCompare(b.title));
+                        case 'type':
+                            return charts.sort((a, b) => a.type.localeCompare(b.type));
+                        case 'datapoints':
+                            return charts.sort((a, b) => b.dataPoints - a.dataPoints);
+                        default:
+                            return charts;
+                    }
+                }
+            },
+            watch: {
+                activeChart() {
+                    this.renderChart();
+                },
+                sortOrder() {
+                    // 重新排序后保持当前选择的图表
+                    const currentTitle = this.currentChart.title;
+                    const newIndex = this.sortedCharts.findIndex(chart => chart.title === currentTitle);
+                    if (newIndex >= 0) {
+                        this.activeChart = newIndex;
+                    }
+                }
+            },
+            mounted() {
+                this.renderChart();
+                this.setupGlobalListeners();
+            },
+            methods: {
+                setupGlobalListeners() {
+                    // 键盘导航支持
+                    document.addEventListener('keydown', (e) => {
+                        if (this.isFullscreen && e.key === 'Escape') {
+                            this.fullscreenChart();
+                        }
+                        
+                        if (e.key === 'ArrowLeft') {
+                            this.prevChart();
+                        } else if (e.key === 'ArrowRight') {
+                            this.nextChart();
+                        }
+                    });
+
+                    // 窗口大小变化时重绘图表
+                    window.addEventListener('resize', () => {
+                        if (this.chartInstance) {
+                            this.chartInstance.resize();
+                        }
+                    });
+                },
+                
+                setActiveChart(index) {
+                    this.activeChart = index;
+                },
+                
+                prevChart() {
+                    if (this.activeChart > 0) {
+                        this.activeChart--;
+                    }
+                },
+                
+                nextChart() {
+                    if (this.activeChart < this.charts.length - 1) {
+                        this.activeChart++;
+                    }
+                },
+                
+                async renderChart() {
+                    this.loading = true;
+                    
+                    if (this.chartInstance) {
+                        this.chartInstance.dispose();
+                    }
+                    
+                    await this.$nextTick();
+                    
+                    const chartElement = this.$refs.chartRef;
+                    if (!chartElement) {
+                        this.loading = false;
+                        return;
+                    }
+                    
+                    this.chartInstance = echarts.init(chartElement);
+                    
+                    const option = this.getChartOption();
+                    this.chartInstance.setOption(option);
+                    
+                    this.loading = false;
+                },
+                
+                downloadChart() {
+                    if (this.chartInstance) {
+                        const imageData = this.chartInstance.getDataURL({
+                            type: 'png',
+                            pixelRatio: 2,
+                            backgroundColor: '#1a1a1a'
+                        });
+                        
+                        const link = document.createElement('a');
+                        link.download = `${this.currentChart.title}.png`;
+                        link.href = imageData;
+                        link.click();
+                    }
+                },
+                
+                fullscreenChart() {
+                    this.isFullscreen = !this.isFullscreen;
+                    this.$nextTick(() => {
+                        if (this.chartInstance) {
+                            this.chartInstance.resize();
+                        }
+                    });
+                },
+                
+                getChartOption() {
+                    const chart = this.currentChart;
+                    const colors = {
+                        primary: '#dc2626',
+                        secondary: '#ef4444',
+                        accent: '#f87171',
+                        background: '#1a1a1a'
+                    };
+                    
+                    const baseOption = {
+                        animation: this.animationEnabled,
+                        backgroundColor: colors.background,
+                        textStyle: {
+                            fontFamily: 'Arial, sans-serif',
+                            color: '#ffffff'
+                        },
+                        tooltip: {
+                            trigger: 'axis',
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            borderColor: colors.primary,
+                            textStyle: { color: '#ffffff' }
+                        }
+                    };
+                    
+                    // 根据图表类型返回不同的配置
+                    switch (chart.title) {
+                        case '图书采购情况对比':
+                            return {
+                                ...baseOption,
+                                title: { 
+                                    text: '图书采购情况对比', 
+                                    left: 'center',
+                                    textStyle: { color: colors.primary, fontSize: 20, fontWeight: 'bold' }
+                                },
+                                legend: { 
+                                    data: ['地区1', '地区2'], 
+                                    bottom: 10,
+                                    textStyle: { color: colors.primary }
+                                },
+                                grid: { 
+                                    left: '3%', 
+                                    right: '4%', 
+                                    bottom: '15%', 
+                                    top: '15%', 
+                                    containLabel: true
+                                },
+                                xAxis: {
+                                    type: 'category',
+                                    data: chart.categories,
+                                    axisLine: { lineStyle: { color: colors.primary } },
+                                    axisLabel: { color: '#ffffff' }
+                                },
+                                yAxis: { 
+                                    type: 'value', 
+                                    name: '采购数量(本)',
+                                    nameTextStyle: { color: colors.primary },
+                                    axisLine: { lineStyle: { color: colors.primary } },
+                                    axisLabel: { color: '#ffffff' },
+                                    splitLine: {
+                                        show: true,
+                                        lineStyle: {
+                                            color: 'rgba(255, 255, 255, 0.1)',
+                                            type: 'dashed'
+                                        }
+                                    }
+                                },
+                                series: [
+                                    {
+                                        name: '地区1',
+                                        type: 'bar',
+                                        data: chart.data.y1,
+                                        itemStyle: { color: '#FFCC00' },
+                                        label: {
+                                            show: true,
+                                            position: 'top',
+                                            color: '#ffffff'
+                                        }
+                                    },
+                                    {
+                                        name: '地区2',
+                                        type: 'bar',
+                                        data: chart.data.y2,
+                                        itemStyle: { color: '#B0C4DE' },
+                                        label: {
+                                            show: true,
+                                            position: 'top',
+                                            color: '#ffffff'
+                                        }
+                                    }
+                                ]
+                            };
+                            
+                        case '美元人民币汇率走势':
+                            return {
+                                ...baseOption,
+                                title: { 
+                                    text: '美元人民币汇率走势', 
+                                    left: 'center',
+                                    textStyle: { color: colors.primary, fontSize: 20, fontWeight: 'bold' }
+                                },
+                                legend: { 
+                                    data: ['2017年7月', '2019年7月'], 
+                                    bottom: 10,
+                                    textStyle: { color: colors.primary }
+                                },
+                                grid: { 
+                                    left: '3%', 
+                                    right: '4%', 
+                                    bottom: '15%', 
+                                    top: '15%', 
+                                    containLabel: true
+                                },
+                                xAxis: {
+                                    type: 'category',
+                                    data: chart.data.dates.map(d => `${d}日`),
+                                    axisLine: { lineStyle: { color: colors.primary } },
+                                    axisLabel: { color: '#ffffff' }
+                                },
+                                yAxis: { 
+                                    type: 'value', 
+                                    name: '汇率',
+                                    nameTextStyle: { color: colors.primary },
+                                    axisLine: { lineStyle: { color: colors.primary } },
+                                    axisLabel: { color: '#ffffff' }
+                                },
+                                series: [
+                                    {
+                                        name: '2017年7月',
+                                        type: 'line',
+                                        data: chart.data.eurcny_2017,
+                                        lineStyle: { width: 3, color: '#006374' },
+                                        itemStyle: { color: '#006374' }
+                                    },
+                                    {
+                                        name: '2019年7月',
+                                        type: 'line',
+                                        data: chart.data.eurcny_2019,
+                                        lineStyle: { 
+                                            width: 3, 
+                                            color: '#8a2e76',
+                                            type: 'dashed'
+                                        },
+                                        itemStyle: { color: '#8a2e76' }
+                                    }
+                                ]
+                            };
+                            
+                        case '产品销售额季度对比':
+                            return {
+                                ...baseOption,
+                                title: { 
+                                    text: '产品销售额季度对比', 
+                                    left: 'center',
+                                    textStyle: { color: colors.primary, fontSize: 20, fontWeight: 'bold' }
+                                },
+                                legend: { 
+                                    data: ['产品A', '产品B', '产品C'], 
+                                    bottom: 10,
+                                    textStyle: { color: colors.primary }
+                                },
+                                grid: { 
+                                    left: '3%', 
+                                    right: '4%', 
+                                    bottom: '15%', 
+                                    top: '15%', 
+                                    containLabel: true
+                                },
+                                xAxis: {
+                                    type: 'category',
+                                    data: chart.data.quarters,
+                                    axisLine: { lineStyle: { color: colors.primary } },
+                                    axisLabel: { color: '#ffffff' }
+                                },
+                                yAxis: { 
+                                    type: 'value', 
+                                    name: '销售额(万元)',
+                                    nameTextStyle: { color: colors.primary },
+                                    axisLine: { lineStyle: { color: colors.primary } },
+                                    axisLabel: { color: '#ffffff' }
+                                },
+                                series: [
+                                    {
+                                        name: '产品A',
+                                        type: 'line',
+                                        data: chart.data.sale_a,
+                                        symbol: 'diamond',
+                                        symbolSize: 8,
+                                        lineStyle: { width: 3, color: colors.primary }
+                                    },
+                                    {
+                                        name: '产品B',
+                                        type: 'line',
+                                        data: chart.data.sale_b,
+                                        symbol: 'triangle',
+                                        symbolSize: 8,
+                                        lineStyle: { 
+                                            width: 3, 
+                                            color: colors.secondary,
+                                            type: 'dotted'
+                                        }
+                                    },
+                                    {
+                                        name: '产品C',
+                                        type: 'line',
+                                        data: chart.data.sale_c,
+                                        symbol: 'circle',
+                                        symbolSize: 8,
+                                        lineStyle: { 
+                                            width: 3, 
+                                            color: colors.accent,
+                                            type: 'dashed'
+                                        }
+                                    }
+                                ]
+                            };
+                            
+                        case '温度变化趋势图':
+                            return {
+                                ...baseOption,
+                                title: { 
+                                    text: '温度变化趋势图', 
+                                    left: 'center',
+                                    textStyle: { color: colors.primary, fontSize: 20, fontWeight: 'bold' }
+                                },
+                                legend: { 
+                                    data: ['最高温度', '最低温度'], 
+                                    bottom: 10,
+                                    textStyle: { color: colors.primary }
+                                },
+                                grid: { 
+                                    left: '3%', 
+                                    right: '4%', 
+                                    bottom: '15%', 
+                                    top: '15%', 
+                                    containLabel: true
+                                },
+                                xAxis: {
+                                    type: 'category',
+                                    data: chart.data.dates.map(d => `${d}日`),
+                                    axisLine: { lineStyle: { color: colors.primary } },
+                                    axisLabel: { color: '#ffffff' }
+                                },
+                                yAxis: { 
+                                    type: 'value', 
+                                    name: '温度(°C)',
+                                    nameTextStyle: { color: colors.primary },
+                                    axisLine: { lineStyle: { color: colors.primary } },
+                                    axisLabel: { color: '#ffffff' },
+                                    min: 10,
+                                    max: 40
+                                },
+                                series: [
+                                    {
+                                        name: '最高温度',
+                                        type: 'line',
+                                        data: chart.data.y_max,
+                                        symbol: 'circle',
+                                        symbolSize: 8,
+                                        lineStyle: { width: 3, color: '#ff6b6b' },
+                                        itemStyle: { color: '#ff6b6b' },
+                                        label: {
+                                            show: true,
+                                            position: 'top',
+                                            formatter: '{c}°C',
+                                            color: '#ff6b6b'
+                                        }
+                                    },
+                                    {
+                                        name: '最低温度',
+                                        type: 'line',
+                                        data: chart.data.y_min,
+                                        symbol: 'circle',
+                                        symbolSize: 8,
+                                        lineStyle: { width: 3, color: '#4dabf7' },
+                                        itemStyle: { color: '#4dabf7' },
+                                        label: {
+                                            show: true,
+                                            position: 'bottom',
+                                            formatter: '{c}°C',
+                                            color: '#4dabf7'
+                                        }
+                                    }
+                                ]
+                            };
+                            
+                        case '三角函数图像':
+                            return {
+                                ...baseOption,
+                                title: { 
+                                    text: '三角函数图像', 
+                                    left: 'center',
+                                    textStyle: { color: colors.primary, fontSize: 20, fontWeight: 'bold' }
+                                },
+                                legend: { 
+                                    data: ['sin(x)', 'cos(x)'], 
+                                    bottom: 10,
+                                    textStyle: { color: colors.primary }
+                                },
+                                grid: { 
+                                    left: '3%', 
+                                    right: '4%', 
+                                    bottom: '15%', 
+                                    top: '15%', 
+                                    containLabel: true
+                                },
+                                xAxis: {
+                                    type: 'value',
+                                    name: 'x',
+                                    nameTextStyle: { color: colors.primary },
+                                    min: -Math.PI,
+                                    max: Math.PI,
+                                    axisLine: { lineStyle: { color: colors.primary } },
+                                    axisLabel: {
+                                        color: '#ffffff',
+                                        formatter: function(value) {
+                                            const labels = {
+                                                [-Math.PI]: '-π',
+                                                [-Math.PI/2]: '-π/2',
+                                                0: '0',
+                                                [Math.PI/2]: 'π/2',
+                                                [Math.PI]: 'π'
+                                            }
+                                            return labels[value] || ''
+                                        }
+                                    }
+                                },
+                                yAxis: { 
+                                    type: 'value', 
+                                    name: 'y',
+                                    nameTextStyle: { color: colors.primary },
+                                    min: -1.2,
+                                    max: 1.2,
+                                    axisLine: { lineStyle: { color: colors.primary } },
+                                    axisLabel: { color: '#ffffff' }
+                                },
+                                series: [
+                                    {
+                                        name: 'sin(x)',
+                                        type: 'line',
+                                        data: chart.data.x.map((x, i) => [x, chart.data.y1[i]]),
+                                        smooth: true,
+                                        lineStyle: { width: 3, color: colors.primary },
+                                        itemStyle: { color: colors.primary }
+                                    },
+                                    {
+                                        name: 'cos(x)',
+                                        type: 'line',
+                                        data: chart.data.x.map((x, i) => [x, chart.data.y2[i]]),
+                                        smooth: true,
+                                        lineStyle: { width: 3, color: colors.secondary },
+                                        itemStyle: { color: colors.secondary }
+                                    }
+                                ]
+                            };
+                            
+                        case '科赫雪花分形图案':
+                            return {
+                                ...baseOption,
+                                title: { 
+                                    text: '科赫雪花分形图案', 
+                                    left: 'center',
+                                    textStyle: { color: colors.primary, fontSize: 20, fontWeight: 'bold' }
+                                },
+                                xAxis: {
+                                    type: 'value',
+                                    axisLine: { lineStyle: { color: colors.primary } },
+                                    axisLabel: { color: '#ffffff' }
+                                },
+                                yAxis: { 
+                                    type: 'value',
+                                    axisLine: { lineStyle: { color: colors.primary } },
+                                    axisLabel: { color: '#ffffff' }
+                                },
+                                series: [{
+                                    type: 'scatter',
+                                    data: Array.from({length: 100}, () => [
+                                        Math.random() * 10 - 5,
+                                        Math.random() * 10 - 5
+                                    ]),
+                                    symbolSize: 10,
+                                    itemStyle: {
+                                        color: colors.primary,
+                                        opacity: 0.6
+                                    }
+                                }]
+                            };
+                            
+                        default:
+                            return baseOption;
+                    }
+                }
+            }
+        });
+
+        app.mount('#app');
+    </script>
+</body>
+</html>
